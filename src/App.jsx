@@ -1326,7 +1326,8 @@ function PhotonLocationSearch({
   placeholder,
   dotColor,
   onSelectPlace,
-  onClear
+  onClear,
+  fullWidth = false
 }) {
   const [inputText, setInputText] = useState(value?.name || '');
   const [suggestions, setSuggestions] = useState([]);
@@ -1420,8 +1421,12 @@ function PhotonLocationSearch({
   };
 
   return (
-    <div ref={wrapperRef} className="relative">
-      <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 focus-within:border-cyan-400/60 transition-colors">
+    <div ref={wrapperRef} className={fullWidth ? 'relative w-full' : 'relative'}>
+      <div
+        className={`flex items-center gap-2 px-2.5 py-2 sm:py-1.5 rounded-xl bg-slate-900 border border-slate-800 focus-within:border-cyan-400/60 transition-colors ${
+          fullWidth ? 'w-full' : ''
+        }`}
+      >
         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: dotColor }} />
         {label && (
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
@@ -1441,7 +1446,9 @@ function PhotonLocationSearch({
           }}
           placeholder={placeholder}
           autoComplete="off"
-          className="bg-transparent text-xs font-medium text-slate-100 placeholder:text-slate-500 focus:outline-none w-[125px] sm:w-[165px]"
+          className={`bg-transparent text-xs font-medium text-slate-100 placeholder:text-slate-500 focus:outline-none ${
+            fullWidth ? 'flex-1 min-w-0 w-full' : 'w-[125px] sm:w-[165px]'
+          }`}
         />
         {isLoading ? (
           <Loader2 className="w-3.5 h-3.5 text-cyan-400 animate-spin shrink-0" />
@@ -1455,10 +1462,10 @@ function PhotonLocationSearch({
               setIsOpen(false);
               onClear();
             }}
-            className="text-slate-500 hover:text-slate-200"
+            className="text-slate-500 hover:text-slate-200 p-0.5"
             aria-label="Clear location"
           >
-            <X className="w-3 h-3" />
+            <X className="w-3.5 h-3.5" />
           </button>
         ) : (
           <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0 pointer-events-none" />
@@ -1467,10 +1474,12 @@ function PhotonLocationSearch({
 
       {isOpen && (
         <div
-          className="absolute left-0 top-full mt-2 w-80 max-w-[90vw] rounded-xl bg-[#091224] border border-slate-700 shadow-[0_22px_55px_rgba(0,0,0,0.92)] overflow-hidden z-[80] fs-pop-in"
+          className={`absolute left-0 top-full mt-2 rounded-xl bg-[#091224] border border-slate-700 shadow-[0_22px_55px_rgba(0,0,0,0.92)] overflow-hidden z-[80] fs-pop-in ${
+            fullWidth ? 'w-full' : 'w-80 max-w-[90vw]'
+          }`}
           style={{ backgroundColor: '#091224' }}
         >
-          <div className="max-h-80 overflow-y-auto fs-dark-scroll">
+          <div className="max-h-60 sm:max-h-80 overflow-y-auto fs-dark-scroll">
             {matchingHubs.length > 0 && (
               <div>
                 <div className="px-3 py-1.5 flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-cyan-400/90 border-b border-slate-800 bg-[#060c18]">
@@ -1564,6 +1573,7 @@ function OpenFreeMapView({
   hoveredSegmentCoords,
   focusTarget,
   isVisible,
+  hideMobileControls = false,
   onSelectRoute
 }) {
   const containerRef = useRef(null);
@@ -1950,10 +1960,11 @@ function OpenFreeMapView({
     active.coordinates.forEach((pt) => bounds.extend(pt));
     if (originPlace) bounds.extend([originPlace.lng, originPlace.lat]);
     if (destinationPlace) bounds.extend([destinationPlace.lng, destinationPlace.lat]);
-
-    const leftPad = window.innerWidth >= 1024 ? 410 : 40;
+    const isDesktop = window.innerWidth >= 1024;
     map.fitBounds(bounds, {
-      padding: { top: 95, right: 75, bottom: 95, left: leftPad },
+      padding: isDesktop
+        ? { top: 95, right: 75, bottom: 95, left: 410 }
+        : { top: 82, right: 24, bottom: 200, left: 24 },
       duration: 650,
       maxZoom: 15
     });
@@ -2035,7 +2046,13 @@ function OpenFreeMapView({
       )}
 
       {/* Floating Right Map Controls */}
-      <div className="absolute right-4 bottom-24 z-20 flex flex-col gap-2">
+      <div
+        className={`absolute right-3 sm:right-4 bottom-40 lg:bottom-24 z-20 flex flex-col gap-2 transition-all duration-300 ease-out ${
+          hideMobileControls
+            ? 'opacity-0 pointer-events-none translate-x-3 lg:opacity-100 lg:pointer-events-auto lg:translate-x-0'
+            : 'opacity-100 translate-x-0'
+        }`}
+      >
         <div className="relative">
           <button
             type="button"
@@ -2116,8 +2133,12 @@ function OpenFreeMapView({
       </div>
 
       {/* Bottom-Right Legend & Required Attribution */}
-      <div className="absolute right-4 bottom-4 z-10 flex flex-col items-end gap-1.5 pointer-events-none">
-        <div className="hidden sm:flex items-center gap-3 px-3 py-1 rounded-full bg-[#091224]/90 backdrop-blur-md border border-slate-800/80 text-[10px] text-slate-300">
+      <div
+        className={`absolute right-3 bottom-28 lg:right-4 lg:bottom-4 z-10 flex flex-col items-end gap-1.5 pointer-events-none transition-opacity duration-200 ${
+          hideMobileControls ? 'opacity-0 lg:opacity-100' : 'opacity-100'
+        }`}
+      >
+        <div className="hidden lg:flex items-center gap-3 px-3 py-1 rounded-full bg-[#091224]/90 backdrop-blur-md border border-slate-800/80 text-[10px] text-slate-300">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#22c55e]" /> Origin
           </span>
@@ -2131,7 +2152,7 @@ function OpenFreeMapView({
             <span className="w-3 h-1 rounded-full bg-[#818cf8]" /> Alternative
           </span>
         </div>
-        <div className="px-2.5 py-0.5 rounded-full bg-[#091224]/90 backdrop-blur-md border border-slate-800/80 text-[10px] text-slate-400 pointer-events-auto">
+        <div className="hidden sm:block px-2.5 py-0.5 rounded-full bg-[#091224]/90 backdrop-blur-md border border-slate-800/80 text-[10px] text-slate-400 pointer-events-auto">
           Z{zoomLevel} · OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors
         </div>
       </div>
@@ -2411,130 +2432,203 @@ function DualSyncVideoPlayer({ activeCamera, selectedTimeLabel, rawSrc, yoloSrc 
     (feedMode === 'raw' && rawState === 'loading');
 
   return (
-    <div className="relative aspect-video bg-[#040914] overflow-hidden select-none">
-      {/* Built-in Raw Traffic Footage Stream */}
-      <video
-        ref={rawVideoRef}
-        src={rawSrc}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onLoadedData={() => setRawState('ready')}
-        onCanPlay={() => setRawState('ready')}
-        onError={() => setRawState('missing')}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
-          feedMode === 'raw' && rawState === 'ready'
-            ? 'opacity-100 z-10'
-            : 'opacity-0 z-0 pointer-events-none'
-        }`}
-      />
+    <div className="flex flex-col bg-[#040914] select-none">
+      <div className="relative aspect-video bg-[#040914] overflow-hidden">
+        {/* Built-in Raw Traffic Footage Stream */}
+        <video
+          ref={rawVideoRef}
+          src={rawSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={() => setRawState('ready')}
+          onCanPlay={() => setRawState('ready')}
+          onError={() => setRawState('missing')}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
+            feedMode === 'raw' && rawState === 'ready'
+              ? 'opacity-100 z-10'
+              : 'opacity-0 z-0 pointer-events-none'
+          }`}
+        />
 
-      {/* Built-in YOLOv8 + ByteTrack Overlay Stream */}
-      <video
-        ref={yoloVideoRef}
-        src={yoloSrc}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onLoadedData={() => setYoloState('ready')}
-        onCanPlay={() => setYoloState('ready')}
-        onError={() => setYoloState('missing')}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
-          feedMode === 'yolo' && yoloState === 'ready'
-            ? 'opacity-100 z-10'
-            : 'opacity-0 z-0 pointer-events-none'
-        }`}
-      />
+        {/* Built-in YOLOv8 + ByteTrack Overlay Stream */}
+        <video
+          ref={yoloVideoRef}
+          src={yoloSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={() => setYoloState('ready')}
+          onCanPlay={() => setYoloState('ready')}
+          onError={() => setYoloState('missing')}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
+            feedMode === 'yolo' && yoloState === 'ready'
+              ? 'opacity-100 z-10'
+              : 'opacity-0 z-0 pointer-events-none'
+          }`}
+        />
 
-      {/* Subtle Loading Indicator while buffering MP4 */}
-      {activeLoading && (
-        <div className="absolute inset-0 z-[15] flex items-center justify-center bg-[#040914]">
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#091224] border border-slate-700/80 text-xs text-slate-300">
-            <Loader2 className="w-3.5 h-3.5 text-cyan-400 animate-spin" />
-            <span>Buffering Panjagutta feed...</span>
-          </div>
-        </div>
-      )}
-
-      {/* Clean Missing-Asset / Codec Notice */}
-      {activeMissing && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#050b16] p-6 text-center">
-          <div className="max-w-sm space-y-2">
-            <Video className="w-8 h-8 text-slate-600 mx-auto" />
-            <div className="text-xs font-bold text-slate-200">
-              Video Could Not Be Loaded or Decoded
+        {/* Subtle Loading Indicator while buffering MP4 */}
+        {activeLoading && (
+          <div className="absolute inset-0 z-[15] flex items-center justify-center bg-[#040914]">
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#091224] border border-slate-700/80 text-xs text-slate-300">
+              <Loader2 className="w-3.5 h-3.5 text-cyan-400 animate-spin" />
+              <span>Buffering Panjagutta feed...</span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Expected an H.264 MP4 at{' '}
-              <code className="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-mono text-[10px]">
-                public{feedMode === 'yolo' ? yoloSrc : rawSrc}
-              </code>
-              . Make sure both files exist and are encoded in browser-compatible H.264 (`libx264`).
-            </p>
+          </div>
+        )}
+
+        {/* Clean Missing-Asset / Codec Notice */}
+        {activeMissing && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#050b16] p-4 sm:p-6 text-center">
+            <div className="max-w-sm space-y-2">
+              <Video className="w-7 h-7 sm:w-8 sm:h-8 text-slate-600 mx-auto" />
+              <div className="text-xs font-bold text-slate-200">
+                Video Could Not Be Loaded or Decoded
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Expected an H.264 MP4 at{' '}
+                <code className="px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 font-mono text-[10px]">
+                  public{feedMode === 'yolo' ? yoloSrc : rawSrc}
+                </code>
+                . Make sure both files exist and are encoded in browser-compatible H.264 (`libx264`).
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* TOP HUD: MINIMAL ON MOBILE, FULL ON DESKTOP */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-3 z-30 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-950/85 backdrop-blur-md border border-slate-700/80 text-[10.5px] sm:text-xs">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="font-mono font-bold text-white">{activeCamera.code}</span>
+            <span className="text-slate-500">·</span>
+            <span className="text-cyan-300 font-semibold">Live</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleSwitchMode(feedMode === 'yolo' ? 'raw' : 'yolo')}
+              className={`hidden sm:flex px-3 py-1.5 rounded-xl border text-xs font-bold items-center gap-2 shadow-xl transition-all backdrop-blur-md active:scale-95 ${
+                feedMode === 'yolo'
+                  ? 'bg-cyan-500/25 hover:bg-cyan-500/35 border-cyan-400/70 text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.28)]'
+                  : 'bg-slate-950/90 hover:bg-slate-900 border-slate-600 text-slate-100'
+              }`}
+              title="Switch instantly between Raw footage and YOLOv8 + ByteTrack on the exact same frame"
+            >
+              {feedMode === 'yolo' ? (
+                <>
+                  <Scan className="w-3.5 h-3.5 text-cyan-300" />
+                  <span>YOLOv8 + ByteTrack</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-950/70 text-cyan-300 font-semibold">
+                    Switch to Raw
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5 text-slate-300" />
+                  <span>Raw Footage</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-semibold">
+                    Switch to YOLO
+                  </span>
+                </>
+              )}
+            </button>
+
+            <div
+              className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-950/85 backdrop-blur-md border border-slate-700/80 text-[10.5px] sm:text-xs font-bold"
+              style={{ color: activeCamera.severity.color }}
+            >
+              {activeCamera.density}% {activeCamera.severity.label}
+            </div>
           </div>
         </div>
-      )}
 
-      {/* TOP HUD: CAMERA CODE + INSTANT SAME-FRAME RAW <-> YOLOv8+BYTETRACK SWITCHER */}
-      <div className="absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 backdrop-blur-md border border-slate-700/80 text-xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-mono font-bold text-white">{activeCamera.code}</span>
-          <span className="text-slate-500">·</span>
-          <span className="text-cyan-300 font-semibold">Live Feed</span>
-        </div>
+        {/* DESKTOP FLOATING BOTTOM HUD (HIDDEN ON MOBILE SO VIDEO IS 100% UNOBSTRUCTED) */}
+        <div className="hidden sm:flex absolute bottom-3 left-3 right-3 z-30 flex-col gap-2 px-3 py-2.5 rounded-xl bg-slate-950/90 backdrop-blur-md border border-slate-800/90">
+          {duration > 0 && (
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                className="w-7 h-7 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 flex items-center justify-center shrink-0 transition-colors"
+                title={isPlaying ? 'Pause' : 'Play'}
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={duration}
+                step={0.05}
+                value={Math.min(currentTime, duration)}
+                onChange={handleSeek}
+                className="fs-range flex-1"
+              />
+              <span className="font-mono text-[10.5px] text-cyan-300 shrink-0">
+                {formatVideoClock(currentTime)} / {formatVideoClock(duration)}
+              </span>
+            </div>
+          )}
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleSwitchMode(feedMode === 'yolo' ? 'raw' : 'yolo')}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 shadow-xl transition-all backdrop-blur-md ${
-              feedMode === 'yolo'
-                ? 'bg-cyan-500/25 hover:bg-cyan-500/35 border-cyan-400/70 text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.28)]'
-                : 'bg-slate-950/90 hover:bg-slate-900 border-slate-600 text-slate-100'
-            }`}
-            title="Switch instantly between Raw footage and YOLOv8 + ByteTrack on the exact same frame"
-          >
-            {feedMode === 'yolo' ? (
-              <>
-                <Scan className="w-3.5 h-3.5 text-cyan-300" />
-                <span>YOLOv8 + ByteTrack</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-950/70 text-cyan-300 font-semibold">
-                  Switch to Raw
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div className="font-bold text-white flex items-center gap-2">
+                <span>{activeCamera.name}</span>
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                  {feedMode === 'yolo' ? 'YOLOv8 + ByteTrack' : 'Raw Camera'}
                 </span>
-              </>
-            ) : (
-              <>
-                <Eye className="w-3.5 h-3.5 text-slate-300" />
-                <span>Raw Footage</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200 font-semibold">
-                  Switch to YOLO
-                </span>
-              </>
-            )}
-          </button>
+              </div>
+              <div className="text-[11px] text-slate-400">{activeCamera.corridor}</div>
+            </div>
 
-          <div
-            className="hidden sm:block px-3 py-1.5 rounded-xl bg-slate-950/90 backdrop-blur-md border border-slate-700/80 text-xs font-bold"
-            style={{ color: activeCamera.severity.color }}
-          >
-            {activeCamera.density}% {activeCamera.severity.label}
+            <span className="font-mono text-[11px] text-slate-300">
+              {activeCamera.lanes} Lanes · {activeCamera.fps} FPS · {selectedTimeLabel}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* BOTTOM HUD: SYNCHRONIZED PLAY/PAUSE & TIMELINE SCRUBBER */}
-      <div className="absolute bottom-3 left-3 right-3 z-30 flex flex-col gap-2 px-3 py-2.5 rounded-xl bg-slate-950/90 backdrop-blur-md border border-slate-800/90">
+      {/* MOBILE DEDICATED CONTROL DOCK BELOW VIDEO (ZERO OVERLAP OVER FOOTAGE) */}
+      <div className="sm:hidden bg-[#070f1f] border-t border-slate-800/90 p-3 space-y-3">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800">
+          <button
+            type="button"
+            onClick={() => handleSwitchMode('raw')}
+            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
+              feedMode === 'raw'
+                ? 'bg-slate-800 text-white border border-slate-600 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Raw Footage</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode('yolo')}
+            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
+              feedMode === 'yolo'
+                ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/60 shadow-[0_0_16px_rgba(34,211,238,0.2)]'
+                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+            }`}
+          >
+            <Scan className="w-3.5 h-3.5" />
+            <span>YOLOv8 + ByteTrack</span>
+          </button>
+        </div>
+
         {duration > 0 && (
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={handleTogglePlay}
-              className="w-7 h-7 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 flex items-center justify-center shrink-0 transition-colors"
+              className="w-8 h-8 rounded-lg bg-cyan-500/20 active:scale-95 border border-cyan-400/40 text-cyan-200 flex items-center justify-center shrink-0 transition-transform"
               title={isPlaying ? 'Pause' : 'Play'}
             >
               {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -2548,25 +2642,19 @@ function DualSyncVideoPlayer({ activeCamera, selectedTimeLabel, rawSrc, yoloSrc 
               onChange={handleSeek}
               className="fs-range flex-1"
             />
-            <span className="font-mono text-[10.5px] text-cyan-300 shrink-0">
+            <span className="font-mono text-[10px] text-cyan-300 shrink-0">
               {formatVideoClock(currentTime)} / {formatVideoClock(duration)}
             </span>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>
-            <div className="font-bold text-white flex items-center gap-2">
-              <span>{activeCamera.name}</span>
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
-                {feedMode === 'yolo' ? 'YOLOv8 + ByteTrack' : 'Raw Camera'}
-              </span>
-            </div>
-            <div className="text-[11px] text-slate-400">{activeCamera.corridor}</div>
+        <div className="flex items-center justify-between gap-2 text-[11px] pt-1 border-t border-slate-800/75">
+          <div className="min-w-0">
+            <div className="font-bold text-white truncate">{activeCamera.name}</div>
+            <div className="text-[10px] text-slate-400 truncate">{activeCamera.corridor}</div>
           </div>
-
-          <span className="font-mono text-[11px] text-slate-300">
-            {activeCamera.lanes} Lanes · {activeCamera.fps} FPS · {selectedTimeLabel}
+          <span className="font-mono text-[10px] text-slate-400 shrink-0">
+            {activeCamera.lanes}L · {activeCamera.fps} FPS
           </span>
         </div>
       </div>
@@ -2654,6 +2742,15 @@ function FlowSenseApp() {
   const [isPageSliding, setIsPageSliding] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const [currentMinutes, setCurrentMinutes] = useState(() => {
     const now = new Date();
@@ -2691,6 +2788,11 @@ function FlowSenseApp() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [transparencyOpen, setTransparencyOpen] = useState(false);
 
+  // Mobile-specific progressive disclosure (compact top bar, search sheet & swipeable bottom sheet)
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileSheetMode, setMobileSheetMode] = useState('peek'); // 'peek' | 'expanded' | 'graph'
+  const sheetTouchStartYRef = useRef(null);
+
   // Analytics & Cameras state
   const [analyticsZone, setAnalyticsZone] = useState('all');
   const [selectedCameraId, setSelectedCameraId] = useState('cam-panjagutta');
@@ -2712,6 +2814,7 @@ function FlowSenseApp() {
       setIsPageSliding(true);
       setActivePage(nextPage);
       setMobileMenuOpen(false);
+      setMobileSearchOpen(false);
       setMapGraphBubble(null);
       setAnalyticsBubble(null);
     },
@@ -2761,6 +2864,8 @@ function FlowSenseApp() {
       setRoutes(calculated);
       setSelectedRouteId(calculated[0]?.id || '');
       setLeftOverlayOpen(true);
+      setMobileSearchOpen(false);
+      setMobileSheetMode('peek');
     } catch (err) {
       if (err.name !== 'AbortError') {
         setRoutes([]);
@@ -3048,6 +3153,8 @@ function FlowSenseApp() {
     handleSelectPage('predictor');
     setGraphDrawerOpen(false);
     setLeftOverlayOpen(true);
+    setMobileSearchOpen(false);
+    setMobileSheetMode('peek');
     setMapGraphBubble(null);
     setAnalyticsBubble(null);
   };
@@ -3073,6 +3180,7 @@ function FlowSenseApp() {
     setRouteError('');
     setHoveredSegmentId(null);
     setMapGraphBubble(null);
+    setMobileSheetMode('peek');
   };
 
   const handleFocusNodeOnMap = (hub) => {
@@ -3080,14 +3188,642 @@ function FlowSenseApp() {
     setFocusTarget({ lat: hub.lat, lng: hub.lng, ts: Date.now() });
   };
 
+  const handleSheetTouchStart = (e) => {
+    sheetTouchStartYRef.current = e.touches?.[0]?.clientY ?? null;
+  };
+
+  const handleSheetTouchEnd = (e) => {
+    if (sheetTouchStartYRef.current === null) return;
+    const endY = e.changedTouches?.[0]?.clientY ?? sheetTouchStartYRef.current;
+    const deltaY = endY - sheetTouchStartYRef.current;
+    sheetTouchStartYRef.current = null;
+    if (deltaY < -36) {
+      if (mobileSheetMode === 'peek') setMobileSheetMode('expanded');
+    } else if (deltaY > 36) {
+      if (mobileSheetMode !== 'peek') {
+        setMobileSheetMode('peek');
+        setMapGraphBubble(null);
+      }
+    }
+  };
+
   const hasRoutes = routesEnriched.length > 0 && Boolean(selectedRouteEnriched);
 
+  // Shared Route Planner / Comparison Content (rendered in Desktop Left Overlay & Mobile Bottom Sheet)
+  const routePanelBody = (
+    <div className="space-y-3.5">
+      {routeError && (
+        <div className="rounded-xl bg-red-500/15 border border-red-500/40 px-3 py-2.5 text-xs text-red-200 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <span>{routeError}</span>
+        </div>
+      )}
+
+      {!hasRoutes ? (
+        <div className="space-y-4">
+          <div className="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5">
+            <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold mb-1">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>Choose Your Route</span>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Select any <strong className="text-slate-200">From</strong> and{' '}
+              <strong className="text-slate-200">To</strong> Hyderabad destination above—or search
+              any real street—to compare multiple road-following OSRM routes with FlowSense
+              departure predictions.
+            </p>
+          </div>
+
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-0.5">
+              Quick Corridors (Multi-Route OSRM)
+            </div>
+            <div className="space-y-1.5">
+              {EXAMPLE_SEARCH_PROMPTS.map((c) => (
+                <button
+                  key={c.label}
+                  type="button"
+                  disabled={isRouting}
+                  onClick={() => handleLoadPreset(c.originHubId, c.destinationHubId)}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-900/70 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-500/40 transition-all text-left group disabled:opacity-50 active:scale-[0.98]"
+                >
+                  <div>
+                    <div className="text-xs font-semibold text-slate-100 group-hover:text-cyan-200 transition-colors">
+                      {c.label}
+                    </div>
+                    <div className="text-[10px] text-slate-400">{c.tag}</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* MERGED SMART DEPARTURE RECOMMENDATION */}
+          {smartDeparture && (
+            <div className="rounded-xl bg-gradient-to-br from-cyan-950/60 via-slate-900/90 to-blue-950/50 border border-cyan-500/40 p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Smart Departure</span>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold border ${
+                    smartDeparture.trendDirection === 'down'
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : smartDeparture.trendDirection === 'up'
+                      ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                      : 'bg-slate-800/80 text-slate-300 border-slate-700'
+                  }`}
+                >
+                  {smartDeparture.trendDirection === 'down' ? (
+                    <TrendingDown className="w-3 h-3" />
+                  ) : smartDeparture.trendDirection === 'up' ? (
+                    <TrendingUp className="w-3 h-3" />
+                  ) : null}
+                  {smartDeparture.trendLabel}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-slate-950/80 border border-slate-800">
+                {[
+                  { id: 'fastest', label: 'Fastest' },
+                  { id: 'least_congested', label: 'Low Traffic' },
+                  { id: 'balanced', label: 'Balanced' }
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setRecMode(m.id)}
+                    className={`py-1 rounded-md text-[10px] font-semibold transition-colors ${
+                      recMode === m.id
+                        ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
+                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-white leading-snug">
+                  {smartDeparture.headline}
+                </div>
+                <p className="text-[10.5px] text-slate-300/90 mt-1 leading-relaxed">
+                  {smartDeparture.summary}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[10.5px]">
+                <div>
+                  <div className="text-[9px] uppercase tracking-wider text-slate-400">
+                    Recommended ETA
+                  </div>
+                  <div className="font-bold text-white">
+                    {formatDuration(smartDeparture.best.durationMinutes)} ·{' '}
+                    <span style={{ color: smartDeparture.best.severity.color }}>
+                      {smartDeparture.best.density}% {smartDeparture.best.severity.label}
+                    </span>
+                  </div>
+                </div>
+                {!smartDeparture.shouldLeaveNow && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMinutes(smartDeparture.best.minutes)}
+                    className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-[10px] font-bold text-cyan-200 shrink-0 transition-colors active:scale-95"
+                  >
+                    Preview {smartDeparture.best.timeLabel}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ENHANCED ROUTE COMPARISON CARDS */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Enhanced Route Comparison ({routesEnriched.length})
+              </span>
+              <span className="text-[10px] text-cyan-300 font-medium">
+                {dayType === 'weekend' ? 'Weekend' : 'Weekday'} · {selectedTimeLabel}
+              </span>
+            </div>
+
+            {routesEnriched.map((route) => {
+              const isSelected = route.id === selectedRouteEnriched?.id;
+              const fs = route.flowSense;
+
+              return (
+                <div
+                  key={route.id}
+                  onClick={() => setSelectedRouteId(route.id)}
+                  className={`rounded-xl p-3 border cursor-pointer transition-all duration-200 active:scale-[0.99] ${
+                    isSelected
+                      ? 'bg-slate-900/95 border-cyan-400/60 shadow-[0_0_24px_rgba(6,182,212,0.16)]'
+                      : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{
+                            backgroundColor: isSelected ? '#22d3ee' : route.altColor
+                          }}
+                        />
+                        <span className="text-xs font-bold text-slate-100 truncate">
+                          {route.name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span
+                          className={`px-1.5 py-0.5 rounded-md text-[9px] font-semibold border ${
+                            route.isFastest
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                              : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/25'
+                          }`}
+                        >
+                          {route.badge}
+                        </span>
+                        <span className="text-[9px] text-slate-400">
+                          {fs.congestedSegmentCount} congested{' '}
+                          {fs.congestedSegmentCount === 1 ? 'segment' : 'segments'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-[9px] uppercase tracking-wider text-cyan-400">
+                        Est. Journey
+                      </div>
+                      <div className="text-base font-extrabold text-white leading-tight">
+                        {formatDuration(fs.predictedDurationMinutes)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-[10.5px] text-slate-400 mt-1.5 leading-snug">{route.reason}</p>
+
+                  <div className="grid grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-slate-800/80 text-[10.5px]">
+                    <div>
+                      <div className="text-[9px] text-slate-400">Distance</div>
+                      <div className="font-semibold text-slate-200">{route.distanceKm} km</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] text-slate-400">Avg Speed</div>
+                      <div className="font-semibold text-slate-200">{fs.avgSpeedKmh} km/h</div>
+                    </div>
+                    <div>
+                      <div className="text-[9px] text-slate-400">Baseline</div>
+                      <div className="font-semibold text-slate-300">
+                        {formatDuration(fs.baselineDurationMinutes)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[9px] text-slate-400">Congestion</div>
+                      <div
+                        className="font-bold leading-tight"
+                        style={{ color: fs.severity.color }}
+                      >
+                        {fs.density}% {fs.severity.label}
+                      </div>
+                    </div>
+                  </div>
+
+                  {isSelected && fs.segments.length > 0 && (
+                    <div
+                      className="mt-2.5 pt-2 border-t border-slate-800/70"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex h-1.5 w-full rounded-full overflow-hidden gap-0.5 mb-2">
+                        {fs.segments.map((seg) => (
+                          <div
+                            key={seg.id}
+                            style={{
+                              flexGrow: Math.max(0.2, seg.distanceKm),
+                              backgroundColor: seg.severity.color
+                            }}
+                            title={`${seg.name}: ${seg.density}% ${seg.severity.label}`}
+                          />
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSegmentsOpen((v) => !v)}
+                        className="w-full flex items-center justify-between text-[10px] font-semibold text-slate-300 hover:text-cyan-300 transition-colors"
+                      >
+                        <span>Road Segments ({fs.segments.length}) · Details</span>
+                        {segmentsOpen ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      {segmentsOpen && (
+                        <div className="mt-2 space-y-1 max-h-44 overflow-y-auto fs-dark-scroll pr-1">
+                          {fs.segments.map((seg) => (
+                            <div
+                              key={seg.id}
+                              onMouseEnter={() => setHoveredSegmentId(seg.id)}
+                              onMouseLeave={() => setHoveredSegmentId(null)}
+                              onClick={() =>
+                                setHoveredSegmentId((prev) => (prev === seg.id ? null : seg.id))
+                              }
+                              className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-[10.5px] transition-colors ${
+                                hoveredSegmentId === seg.id
+                                  ? 'bg-cyan-500/15 border border-cyan-400/40'
+                                  : 'bg-slate-950/60 border border-transparent'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-slate-200 font-medium truncate">
+                                  {seg.name}
+                                </div>
+                                <div className="text-[9.5px] text-slate-500">
+                                  {seg.distanceKm} km
+                                </div>
+                              </div>
+                              <span
+                                className="font-bold shrink-0 text-[10px]"
+                                style={{ color: seg.severity.color }}
+                              >
+                                {seg.density}% {seg.severity.label}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* EXPANDABLE DEPARTURE-TIME SCHEDULE */}
+          <div className="rounded-xl bg-slate-900/55 border border-slate-800/75 p-3">
+            <button
+              type="button"
+              onClick={() => setScheduleOpen((v) => !v)}
+              className="w-full flex items-center justify-between text-[11px] font-semibold text-slate-200 hover:text-cyan-300 transition-colors"
+            >
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                Departure-Time Schedule
+              </span>
+              {scheduleOpen ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+
+            {scheduleOpen && (
+              <div className="grid grid-cols-2 gap-1.5 mt-2.5">
+                {departureSchedule.map((slot) => {
+                  const isActiveSlot = Math.abs(selectedMinutes - slot.minutes) < 15;
+                  return (
+                    <button
+                      key={slot.hour}
+                      type="button"
+                      onClick={() => setSelectedMinutes(slot.minutes)}
+                      className={`px-2.5 py-1.5 rounded-lg border text-left transition-colors active:scale-95 ${
+                        isActiveSlot
+                          ? 'bg-cyan-500/20 border-cyan-400/50'
+                          : 'bg-slate-950/65 border-slate-800/80 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[10.5px]">
+                        <span className="font-mono font-bold text-white">{slot.timeLabel}</span>
+                        <span className="font-semibold text-cyan-300">
+                          {formatDuration(slot.durationMinutes)}
+                        </span>
+                      </div>
+                      <div
+                        className="text-[9.5px] font-semibold mt-0.5"
+                        style={{ color: slot.severity.color }}
+                      >
+                        {slot.density}% {slot.severity.label}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* PREDICTION TRANSPARENCY FOOTER */}
+          <div className="rounded-xl bg-slate-950/55 border border-slate-800/70 px-3 py-2">
+            <button
+              type="button"
+              onClick={() => setTransparencyOpen((v) => !v)}
+              className="w-full flex items-center justify-between text-[10px] font-medium text-slate-400 hover:text-slate-200 transition-colors"
+            >
+              <span className="flex items-center gap-1.5">
+                <Info className="w-3 h-3 text-cyan-400" />
+                Data Layers &amp; Prediction Transparency
+              </span>
+              {transparencyOpen ? (
+                <ChevronUp className="w-3 h-3" />
+              ) : (
+                <ChevronDown className="w-3 h-3" />
+              )}
+            </button>
+            {transparencyOpen && (
+              <p className="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
+                Road geometry and baseline travel durations come directly from{' '}
+                <strong className="text-slate-200">OSRM</strong> over OpenStreetMap streets.
+                Congestion percentages, segment severity, and departure-time forecasts are computed
+                independently by{' '}
+                <strong className="text-cyan-300">FlowSense Recorded Data models</strong>.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  // Shared 24-Hour Congestion Forecast Graph Drawer Content
+  const map24hGraphBody = (onCloseDrawer) => (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-xs font-bold text-white">24h Congestion Forecast</h3>
+            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 truncate max-w-[180px] sm:max-w-none">
+              {selectedRouteEnriched
+                ? `${originPlace?.name} → ${destinationPlace?.name}`
+                : 'Hyderabad Avg'}
+            </span>
+          </div>
+          <p className="text-[10.5px] text-slate-400 mt-0.5">
+            Tap any hour on the graph to jump to that forecast.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center p-0.5 rounded-lg bg-slate-950/85 border border-slate-800">
+            {[
+              { id: 'weekday', label: 'Weekday' },
+              { id: 'weekend', label: 'Weekend' }
+            ].map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => {
+                  setDayType(d.id);
+                  setMapGraphBubble(null);
+                }}
+                className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors ${
+                  dayType === d.id
+                    ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
+                    : 'text-slate-400 hover:text-slate-100 border border-transparent'
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={onCloseDrawer}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Quick Jump Time Chips (horizontal swipeable on mobile) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto fs-overlay-scroll pb-2">
+        {QUICK_JUMP_TIMES.map((qt) => (
+          <button
+            key={qt.label}
+            type="button"
+            onClick={() => {
+              setSelectedMinutes(qt.minutes);
+              setMapGraphBubble(null);
+            }}
+            className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold border shrink-0 transition-colors active:scale-95 ${
+              Math.abs(selectedMinutes - qt.minutes) < 15
+                ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/45'
+                : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white'
+            }`}
+          >
+            {qt.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        ref={mapChartBoxRef}
+        onClick={handleMapBoxFallbackClick}
+        className="relative h-44 sm:h-48 w-full cursor-pointer"
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={route24hData}
+            onMouseMove={handleMapChartMouseMove}
+            onClick={handleMapChartClick}
+            margin={{ top: 10, right: 12, left: -24, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id="map24hStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+                {mapStrokeStops.map((st, idx) => (
+                  <stop key={idx} offset={st.offset} stopColor={st.color} />
+                ))}
+              </linearGradient>
+              <linearGradient id="map24hFillGrad" x1="0" y1="0" x2="0" y2="1">
+                {mapFillStops.map((st, idx) => (
+                  <stop
+                    key={idx}
+                    offset={st.offset}
+                    stopColor={st.color}
+                    stopOpacity={st.opacity}
+                  />
+                ))}
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+            <XAxis
+              dataKey="time"
+              stroke="#64748b"
+              tick={{ fill: '#94a3b8', fontSize: 10 }}
+              interval={isMobile ? 5 : 2}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              domain={[0, 100]}
+              stroke="#64748b"
+              tick={{ fill: '#94a3b8', fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              content={mapGraphBubble ? () => null : <Map24hTooltip />}
+              wrapperStyle={{ zIndex: 25, pointerEvents: 'none' }}
+            />
+            <ReferenceLine
+              x={selectedHourTick}
+              stroke="#22d3ee"
+              strokeDasharray="3 3"
+              strokeWidth={2}
+            />
+            <Area
+              type="monotone"
+              dataKey="density"
+              stroke="url(#map24hStrokeGrad)"
+              strokeWidth={3}
+              fill="url(#map24hFillGrad)"
+              activeDot={{
+                r: 7,
+                fill: '#22d3ee',
+                stroke: '#060c18',
+                strokeWidth: 2,
+                cursor: 'pointer',
+                onClick: (_, payload) => {
+                  if (payload?.payload) {
+                    selectMapGraphPoint(payload.payload, payload.cx, payload.cy);
+                  }
+                }
+              }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+
+        {mapGraphBubble && (
+          <div
+            data-graph-bubble="true"
+            onClick={(e) => e.stopPropagation()}
+            className="absolute w-56 sm:w-60 rounded-xl p-3"
+            style={{
+              left: mapGraphBubble.x,
+              top: mapGraphBubble.placeBelow ? mapGraphBubble.y + 14 : mapGraphBubble.y - 14,
+              transform: mapGraphBubble.placeBelow
+                ? 'translate(-50%, 0)'
+                : 'translate(-50%, -100%)',
+              backgroundColor: '#0a162d',
+              border: '1.5px solid #22d3ee',
+              boxShadow: '0 18px 45px rgba(0, 0, 0, 0.96), 0 0 22px rgba(34, 211, 238, 0.28)',
+              opacity: 1,
+              zIndex: 70
+            }}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-mono text-xs font-extrabold text-white flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-cyan-400" />
+                {mapGraphBubble.time} Selected
+              </span>
+              <button
+                type="button"
+                onClick={() => setMapGraphBubble(null)}
+                className="p-0.5 rounded text-slate-400 hover:text-white hover:bg-slate-800"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div
+              className="text-xs font-bold"
+              style={{ color: getSeverityInfo(mapGraphBubble.density).color }}
+            >
+              {mapGraphBubble.density}% {getSeverityInfo(mapGraphBubble.density).label}
+            </div>
+            <div className="text-[11px] text-slate-200 mt-0.5">
+              Est. Journey:{' '}
+              <strong className="text-cyan-300">
+                {formatDuration(mapGraphBubble.durationMinutes)}
+              </strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleShowTimeOnMap(mapGraphBubble.minutes)}
+              className="mt-2.5 w-full py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-[0_0_14px_rgba(6,182,212,0.45)] transition-all active:scale-95"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              Show on Map
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-3">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+          Time
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={1425}
+          step={15}
+          value={Math.floor(selectedMinutes / 15) * 15}
+          onChange={(e) => {
+            setSelectedMinutes(Number(e.target.value));
+            setMapGraphBubble(null);
+          }}
+          className="fs-range flex-1"
+        />
+        <span className="font-mono text-xs font-bold text-cyan-300 w-12 text-right">
+          {selectedTimeLabel}
+        </span>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#060c18] text-slate-100 flex select-none font-sans">
+    <div className="h-[100dvh] w-screen overflow-hidden bg-[#060c18] text-slate-100 flex select-none font-sans">
       <style>{`
         .fs-overlay-scroll {
           scrollbar-width: none;
           -ms-overflow-style: none;
+          -webkit-overflow-scrolling: touch;
         }
         .fs-overlay-scroll::-webkit-scrollbar {
           display: none;
@@ -3095,6 +3831,7 @@ function FlowSenseApp() {
         .fs-dark-scroll {
           scrollbar-width: thin;
           scrollbar-color: rgba(56, 189, 248, 0.25) transparent;
+          -webkit-overflow-scrolling: touch;
         }
         .fs-dark-scroll::-webkit-scrollbar {
           width: 6px;
@@ -3111,11 +3848,23 @@ function FlowSenseApp() {
           background: rgba(56, 189, 248, 0.45);
         }
         .fs-pop-in {
-          animation: fsPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation: fsPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         @keyframes fsPopIn {
-          from { opacity: 0; transform: translateY(6px) scale(0.97); }
+          from { opacity: 0; transform: translateY(8px) scale(0.97); }
           to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .fs-slide-down {
+          animation: fsSlideDown 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes fsSlideDown {
+          from { opacity: 0; transform: translateY(-14px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .fs-sheet-spring {
+          transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                      opacity 0.26s ease;
         }
         .fs-range {
           -webkit-appearance: none;
@@ -3128,8 +3877,8 @@ function FlowSenseApp() {
         .fs-range::-webkit-slider-thumb {
           -webkit-appearance: none;
           appearance: none;
-          width: 16px;
-          height: 16px;
+          width: 18px;
+          height: 18px;
           border-radius: 9999px;
           background: #22d3ee;
           border: 2px solid #060c18;
@@ -3144,18 +3893,19 @@ function FlowSenseApp() {
         }
       `}</style>
 
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
+      {/* SMOOTH MOBILE SIDEBAR BACKDROP */}
+      <div
+        className={`fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
 
       {/* LEFT SIDEBAR WITH SLIDING BLUE/CYAN ACTIVE HIGHLIGHTER */}
       <aside
-        className={`fixed lg:relative inset-y-0 left-0 z-50 flex flex-col bg-[#080f1e]/95 backdrop-blur-2xl border-r border-slate-800/80 transition-all duration-300 ease-out shrink-0 ${
-          sidebarExpanded ? 'w-60' : 'w-[72px]'
-        } ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+        className={`fixed lg:relative inset-y-0 left-0 z-50 flex flex-col bg-[#080f1e]/95 backdrop-blur-2xl border-r border-slate-800/80 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
+          sidebarExpanded ? 'w-64 lg:w-60' : 'w-[72px]'
+        } ${mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}`}
       >
         <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/75">
           <div className="flex items-center gap-2.5 overflow-hidden">
@@ -3266,7 +4016,7 @@ function FlowSenseApp() {
               isPageSliding || activeNavIndex !== 0
                 ? `translate3d(0, -${activeNavIndex * 100}%, 0)`
                 : 'none',
-            transition: 'transform 520ms cubic-bezier(0.32, 0.72, 0, 1)',
+            transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
             willChange: isPageSliding ? 'transform' : 'auto'
           }}
         >
@@ -3282,21 +4032,398 @@ function FlowSenseApp() {
               hoveredSegmentCoords={hoveredSegmentCoords}
               focusTarget={focusTarget}
               isVisible={activePage === 'predictor'}
+              hideMobileControls={mobileSearchOpen || mobileSheetMode !== 'peek'}
               onSelectRoute={(id) => setSelectedRouteId(id)}
             />
 
-            {/* FLOATING TOP-CENTER BAR: FROM / TO PICKERS + ANALYZE + FORECAST PILL */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2 max-w-[calc(100vw-24px)] pointer-events-none">
-              <div className="relative z-50 pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-[#091224]/95 backdrop-blur-2xl border border-slate-700/80 shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
+            {/* ===============================================================
+                MOBILE-OPTIMIZED TOP COMPACT BAR & EXPANDABLE SEARCH SHEET
+            =============================================================== */}
+            {mobileSearchOpen && (
+              <div
+                className="lg:hidden fixed inset-0 z-30 bg-black/55 backdrop-blur-[2px] transition-opacity"
+                onClick={() => setMobileSearchOpen(false)}
+              />
+            )}
+
+            <div className="lg:hidden absolute top-3 left-3 right-3 z-40 flex flex-col gap-2 pointer-events-none">
+              {/* Compact 1-row pill (never covers the map or overlaps cards) */}
+              <div className="pointer-events-auto flex items-center gap-1.5 px-2 py-1.5 rounded-2xl bg-[#091224]/95 backdrop-blur-2xl border border-slate-700/85 shadow-[0_12px_32px_rgba(0,0,0,0.75)]">
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800/80"
+                  onClick={() => {
+                    setMobileSearchOpen(false);
+                    setMobileMenuOpen(true);
+                  }}
+                  className="p-2 rounded-xl text-slate-200 hover:bg-slate-800/80 active:scale-95 transition-transform shrink-0"
                   aria-label="Open navigation"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSearchOpen((v) => !v);
+                    setMapGraphBubble(null);
+                  }}
+                  className="flex-1 min-w-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-left active:scale-[0.99] transition-all"
+                >
+                  {originPlace || destinationPlace ? (
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1 text-xs">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                      <span className="font-semibold text-white truncate">
+                        {originPlace?.name || 'Origin'}
+                      </span>
+                      <span className="text-slate-500 shrink-0">→</span>
+                      <span className="w-2 h-2 rounded-full bg-red-400 shrink-0" />
+                      <span className="font-semibold text-white truncate">
+                        {destinationPlace?.name || 'Destination'}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 text-xs text-slate-400 truncate">
+                      <Search className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      <span className="truncate">Search From &amp; To in Hyderabad...</span>
+                    </div>
+                  )}
+                </button>
+
+                {hasRoutes && !mobileSearchOpen ? (
+                  <button
+                    type="button"
+                    onClick={handleClearRoute}
+                    title="Clear route"
+                    className="p-2 rounded-xl text-slate-400 hover:text-red-300 active:scale-95 transition-all shrink-0"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setMobileSearchOpen((v) => !v)}
+                    className={`p-2 rounded-xl transition-all active:scale-95 shrink-0 ${
+                      mobileSearchOpen
+                        ? 'bg-cyan-500/20 text-cyan-300'
+                        : 'text-cyan-400 hover:bg-slate-800/80'
+                    }`}
+                    aria-label={mobileSearchOpen ? 'Close search' : 'Edit route'}
+                  >
+                    {mobileSearchOpen ? <X className="w-4 h-4" /> : <Route className="w-4 h-4" />}
+                  </button>
+                )}
+              </div>
+
+              {/* Compact Forecast Banner on Mobile (only when search sheet is closed) */}
+              {isForecastTime && !mobileSearchOpen && (
+                <div className="pointer-events-auto self-center flex items-center gap-2 px-3 py-1 rounded-full bg-[#091a2e]/95 border border-cyan-400/50 text-[11px] shadow-xl fs-pop-in">
+                  <Clock className="w-3 h-3 text-cyan-300" />
+                  <span className="font-semibold text-cyan-100">Forecast: {selectedTimeLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMinutes(currentMinutes)}
+                    className="px-2 py-0.5 rounded-full bg-cyan-400/20 text-[10px] font-bold text-cyan-200 active:scale-95"
+                  >
+                    Live
+                  </button>
+                </div>
+              )}
+
+              {/* Smooth Slide-Down Mobile Search Sheet */}
+              {mobileSearchOpen && (
+                <div
+                  className="pointer-events-auto rounded-2xl border border-slate-700/90 p-3.5 space-y-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.92)] fs-slide-down"
+                  style={{ backgroundColor: '#091224' }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-cyan-300">
+                      Plan Hyderabad Route
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSwap}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10.5px] text-slate-300 active:scale-95"
+                    >
+                      <ArrowLeftRight className="w-3 h-3 text-cyan-400" />
+                      Swap
+                    </button>
+                  </div>
+
+                  <PhotonLocationSearch
+                    label="From"
+                    fullWidth
+                    value={originPlace}
+                    excludeName={destinationPlace?.name}
+                    placeholder="Select or search starting area..."
+                    dotColor="#22c55e"
+                    onSelectPlace={(place) => {
+                      setOriginPlace(place);
+                      setRouteError('');
+                      if (destinationPlace) {
+                        runRouteAnalysis(place, destinationPlace);
+                      }
+                    }}
+                    onClear={() => {
+                      setOriginPlace(null);
+                      setRoutes([]);
+                    }}
+                  />
+
+                  <PhotonLocationSearch
+                    label="To"
+                    fullWidth
+                    value={destinationPlace}
+                    excludeName={originPlace?.name}
+                    placeholder="Select or search destination..."
+                    dotColor="#ef4444"
+                    onSelectPlace={(place) => {
+                      setDestinationPlace(place);
+                      setRouteError('');
+                      if (originPlace) {
+                        runRouteAnalysis(originPlace, place);
+                      }
+                    }}
+                    onClear={() => {
+                      setDestinationPlace(null);
+                      setRoutes([]);
+                    }}
+                  />
+
+                  {routeError && (
+                    <div className="rounded-xl bg-red-500/15 border border-red-500/40 px-3 py-2 text-[11px] text-red-200 flex items-center gap-2">
+                      <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                      <span>{routeError}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      disabled={isRouting}
+                      onClick={() => runRouteAnalysis(originPlace, destinationPlace)}
+                      className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_18px_rgba(6,182,212,0.32)] active:scale-[0.98] transition-transform disabled:opacity-60"
+                    >
+                      {isRouting ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Route className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isRouting ? 'Computing Routes...' : 'Analyze Route'}</span>
+                    </button>
+                    {(originPlace || destinationPlace) && (
+                      <button
+                        type="button"
+                        onClick={handleClearRoute}
+                        className="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 active:scale-95"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Quick Corridors right inside mobile search sheet */}
+                  <div className="pt-2 border-t border-slate-800/80">
+                    <div className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                      Quick Corridors
+                    </div>
+                    <div className="flex gap-1.5 overflow-x-auto fs-overlay-scroll pb-0.5">
+                      {EXAMPLE_SEARCH_PROMPTS.map((c) => (
+                        <button
+                          key={c.label}
+                          type="button"
+                          onClick={() => handleLoadPreset(c.originHubId, c.destinationHubId)}
+                          className="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[10.5px] font-medium text-slate-200 active:scale-95"
+                        >
+                          {c.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ===============================================================
+                MOBILE-OPTIMIZED NATIVE SWIPEABLE BOTTOM SHEET (ZERO OVERLAP)
+            =============================================================== */}
+            <div
+              className={`lg:hidden absolute bottom-0 left-0 right-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mobileSearchOpen
+                  ? 'translate-y-full opacity-0 pointer-events-none'
+                  : 'translate-y-0 opacity-100'
+              }`}
+            >
+              <div
+                className="rounded-t-3xl border-t border-x border-slate-700/85 shadow-[0_-18px_50px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden fs-sheet-spring"
+                style={{
+                  backgroundColor: 'rgba(9, 18, 36, 0.97)',
+                  maxHeight:
+                    mobileSheetMode === 'peek'
+                      ? '168px'
+                      : mobileSheetMode === 'graph'
+                      ? '74dvh'
+                      : '72dvh'
+                }}
+              >
+                {/* Swipeable Drag Handle */}
+                <div
+                  onTouchStart={handleSheetTouchStart}
+                  onTouchEnd={handleSheetTouchEnd}
+                  onClick={() => {
+                    setMapGraphBubble(null);
+                    setMobileSheetMode((m) => (m === 'peek' ? 'expanded' : 'peek'));
+                  }}
+                  className="pt-2.5 pb-2 px-4 flex flex-col items-center cursor-pointer shrink-0"
+                >
+                  <span className="w-10 h-1 rounded-full bg-slate-600/90" />
+                </div>
+
+                {/* MODE 1: COMPACT PEEK BAR (MAP STAYS WIDE OPEN) */}
+                {mobileSheetMode === 'peek' && (
+                  <div className="px-4 pb-4 space-y-2.5">
+                    {hasRoutes ? (
+                      <>
+                        <div className="flex items-center justify-between gap-2">
+                          <div
+                            onClick={() => setMobileSheetMode('expanded')}
+                            className="min-w-0 flex-1 cursor-pointer"
+                          >
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-lg font-extrabold text-white leading-none">
+                                {formatDuration(
+                                  selectedRouteEnriched.flowSense.predictedDurationMinutes
+                                )}
+                              </span>
+                              <span
+                                className="text-xs font-bold truncate"
+                                style={{ color: selectedRouteEnriched.flowSense.severity.color }}
+                              >
+                                {selectedRouteEnriched.flowSense.density}%{' '}
+                                {selectedRouteEnriched.flowSense.severity.label}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400 truncate mt-1">
+                              {selectedRouteEnriched.distanceKm} km ·{' '}
+                              {smartDeparture?.headline || selectedRouteEnriched.name}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setMobileSheetMode('expanded')}
+                              className="px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-[11px] flex items-center gap-1 shadow-[0_0_14px_rgba(6,182,212,0.3)] active:scale-95 transition-transform"
+                            >
+                              <span>Routes ({routesEnriched.length})</span>
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setMobileSheetMode('graph')}
+                              className="px-2.5 py-2 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-300 font-bold text-[11px] flex items-center gap-1 active:scale-95 transition-transform"
+                              title="24-Hour Graph"
+                            >
+                              <BarChart3 className="w-3.5 h-3.5" />
+                              <span>24h</span>
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                              <span>Quick Hyderabad Corridors</span>
+                            </div>
+                            <div className="text-[10.5px] text-slate-400">
+                              Tap a corridor or search above to compare routes
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setMobileSheetMode('graph')}
+                            className="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold text-[10.5px] flex items-center gap-1 shrink-0 active:scale-95"
+                          >
+                            <BarChart3 className="w-3.5 h-3.5" />
+                            <span>24h Graph</span>
+                          </button>
+                        </div>
+
+                        <div className="flex gap-2 overflow-x-auto fs-overlay-scroll pb-0.5">
+                          {EXAMPLE_SEARCH_PROMPTS.map((c) => (
+                            <button
+                              key={c.label}
+                              type="button"
+                              disabled={isRouting}
+                              onClick={() => handleLoadPreset(c.originHubId, c.destinationHubId)}
+                              className="shrink-0 px-3 py-2 rounded-xl bg-slate-900/95 border border-slate-800 hover:border-cyan-500/40 text-left active:scale-95 transition-transform"
+                            >
+                              <div className="text-[11px] font-bold text-slate-100">{c.label}</div>
+                              <div className="text-[9.5px] text-cyan-400/90">{c.tag}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* MODE 2: EXPANDED ROUTE DETAILS SHEET */}
+                {mobileSheetMode === 'expanded' && (
+                  <>
+                    <div className="px-4 pb-2.5 border-b border-slate-800/80 flex items-center justify-between gap-2 shrink-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                        <span className="text-xs font-bold text-white truncate">
+                          {hasRoutes
+                            ? `${originPlace?.name} → ${destinationPlace?.name}`
+                            : 'Route Planner'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setMobileSheetMode('graph')}
+                          className="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-[10.5px] font-bold text-cyan-200 flex items-center gap-1 active:scale-95"
+                        >
+                          <BarChart3 className="w-3 h-3" />
+                          <span>24h Graph</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMobileSheetMode('peek')}
+                          className="p-1.5 rounded-lg bg-slate-900 text-slate-300 active:scale-95"
+                          aria-label="Minimize sheet"
+                        >
+                          <ChevronDown className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto fs-overlay-scroll px-4 py-3 pb-6">
+                      {routePanelBody}
+                    </div>
+                  </>
+                )}
+
+                {/* MODE 3: 24-HOUR FORECAST GRAPH SHEET */}
+                {mobileSheetMode === 'graph' && (
+                  <div className="flex-1 overflow-y-auto fs-overlay-scroll px-4 pb-5">
+                    {map24hGraphBody(() => {
+                      setMobileSheetMode('peek');
+                      setMapGraphBubble(null);
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ===============================================================
+                DESKTOP FLOATING TOP-CENTER BAR, LEFT OVERLAY & BOTTOM DOCK
+            =============================================================== */}
+            <div className="hidden lg:flex absolute top-3 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-2 max-w-[calc(100vw-24px)] pointer-events-none">
+              <div className="relative z-50 pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-[#091224]/95 backdrop-blur-2xl border border-slate-700/80 shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
                 <PhotonLocationSearch
                   label="From"
                   value={originPlace}
@@ -3350,7 +4477,7 @@ function FlowSenseApp() {
                   type="button"
                   disabled={isRouting}
                   onClick={() => runRouteAnalysis(originPlace, destinationPlace)}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-[0_0_18px_rgba(6,182,212,0.32)] transition-all disabled:opacity-60"
+                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-[0_0_18px_rgba(6,182,212,0.32)] transition-all disabled:opacity-60 active:scale-95"
                 >
                   {isRouting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3400,10 +4527,10 @@ function FlowSenseApp() {
               </div>
             )}
 
-            {/* FLOATING TOP-LEFT MERGED OVERLAY: SMART DEPARTURE + ROUTE COMPARISON */}
-            <div className="absolute top-[74px] left-3 bottom-20 z-20 flex items-start pointer-events-none">
+            {/* DESKTOP FLOATING TOP-LEFT MERGED OVERLAY */}
+            <div className="hidden lg:flex absolute top-[74px] left-3 bottom-20 z-20 items-start pointer-events-none">
               {leftOverlayOpen ? (
-                <div className="pointer-events-auto w-[345px] sm:w-[372px] max-w-[calc(100vw-24px)] max-h-full flex flex-col rounded-2xl bg-[#091224]/95 backdrop-blur-2xl border border-slate-700/80 shadow-[0_20px_50px_rgba(0,0,0,0.7)] overflow-hidden">
+                <div className="pointer-events-auto w-[372px] max-h-full flex flex-col rounded-2xl bg-[#091224]/95 backdrop-blur-2xl border border-slate-700/80 shadow-[0_20px_50px_rgba(0,0,0,0.7)] overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-slate-800/80 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2 min-w-0">
                       <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
@@ -3423,394 +4550,8 @@ function FlowSenseApp() {
                     </button>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto fs-overlay-scroll p-3.5 space-y-3.5">
-                    {routeError && (
-                      <div className="rounded-xl bg-red-500/15 border border-red-500/40 px-3 py-2.5 text-xs text-red-200 flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                        <span>{routeError}</span>
-                      </div>
-                    )}
-
-                    {!hasRoutes ? (
-                      <div className="space-y-4">
-                        <div className="rounded-xl bg-slate-900/75 border border-slate-800 p-3.5">
-                          <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold mb-1">
-                            <MapPin className="w-3.5 h-3.5" />
-                            <span>Choose Your Route</span>
-                          </div>
-                          <p className="text-[11px] text-slate-400 leading-relaxed">
-                            Select any <strong className="text-slate-200">From</strong> and{' '}
-                            <strong className="text-slate-200">To</strong> Hyderabad destination
-                            above—or search any real street—to compare multiple road-following OSRM
-                            routes with FlowSense departure predictions.
-                          </p>
-                        </div>
-
-                        <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2 px-0.5">
-                            Quick Corridors (Multi-Route OSRM)
-                          </div>
-                          <div className="space-y-1.5">
-                            {EXAMPLE_SEARCH_PROMPTS.map((c) => (
-                              <button
-                                key={c.label}
-                                type="button"
-                                disabled={isRouting}
-                                onClick={() =>
-                                  handleLoadPreset(c.originHubId, c.destinationHubId)
-                                }
-                                className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-900/70 hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-500/40 transition-all text-left group disabled:opacity-50"
-                              >
-                                <div>
-                                  <div className="text-xs font-semibold text-slate-100 group-hover:text-cyan-200 transition-colors">
-                                    {c.label}
-                                  </div>
-                                  <div className="text-[10px] text-slate-400">{c.tag}</div>
-                                </div>
-                                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition-transform group-hover:translate-x-0.5" />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        {/* MERGED SMART DEPARTURE RECOMMENDATION */}
-                        {smartDeparture && (
-                          <div className="rounded-xl bg-gradient-to-br from-cyan-950/60 via-slate-900/90 to-blue-950/50 border border-cyan-500/40 p-3 space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                                <Zap className="w-3.5 h-3.5" />
-                                <span>Smart Departure</span>
-                              </div>
-                              <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold border ${
-                                  smartDeparture.trendDirection === 'down'
-                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                                    : smartDeparture.trendDirection === 'up'
-                                    ? 'bg-red-500/15 text-red-300 border-red-500/30'
-                                    : 'bg-slate-800/80 text-slate-300 border-slate-700'
-                                }`}
-                              >
-                                {smartDeparture.trendDirection === 'down' ? (
-                                  <TrendingDown className="w-3 h-3" />
-                                ) : smartDeparture.trendDirection === 'up' ? (
-                                  <TrendingUp className="w-3 h-3" />
-                                ) : null}
-                                {smartDeparture.trendLabel}
-                              </span>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-slate-950/80 border border-slate-800">
-                              {[
-                                { id: 'fastest', label: 'Fastest' },
-                                { id: 'least_congested', label: 'Low Traffic' },
-                                { id: 'balanced', label: 'Balanced' }
-                              ].map((m) => (
-                                <button
-                                  key={m.id}
-                                  type="button"
-                                  onClick={() => setRecMode(m.id)}
-                                  className={`py-1 rounded-md text-[10px] font-semibold transition-colors ${
-                                    recMode === m.id
-                                      ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
-                                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
-                                  }`}
-                                >
-                                  {m.label}
-                                </button>
-                              ))}
-                            </div>
-
-                            <div>
-                              <div className="text-xs font-bold text-white leading-snug">
-                                {smartDeparture.headline}
-                              </div>
-                              <p className="text-[10.5px] text-slate-300/90 mt-1 leading-relaxed">
-                                {smartDeparture.summary}
-                              </p>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[10.5px]">
-                              <div>
-                                <div className="text-[9px] uppercase tracking-wider text-slate-400">
-                                  Recommended ETA
-                                </div>
-                                <div className="font-bold text-white">
-                                  {formatDuration(smartDeparture.best.durationMinutes)} ·{' '}
-                                  <span style={{ color: smartDeparture.best.severity.color }}>
-                                    {smartDeparture.best.density}%{' '}
-                                    {smartDeparture.best.severity.label}
-                                  </span>
-                                </div>
-                              </div>
-                              {!smartDeparture.shouldLeaveNow && (
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedMinutes(smartDeparture.best.minutes)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-[10px] font-bold text-cyan-200 shrink-0 transition-colors"
-                                >
-                                  Preview {smartDeparture.best.timeLabel}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* ENHANCED ROUTE COMPARISON CARDS */}
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between px-0.5">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                              Enhanced Route Comparison ({routesEnriched.length})
-                            </span>
-                            <span className="text-[10px] text-cyan-300 font-medium">
-                              {dayType === 'weekend' ? 'Weekend' : 'Weekday'} · {selectedTimeLabel}
-                            </span>
-                          </div>
-
-                          {routesEnriched.map((route) => {
-                            const isSelected = route.id === selectedRouteEnriched?.id;
-                            const fs = route.flowSense;
-
-                            return (
-                              <div
-                                key={route.id}
-                                onClick={() => setSelectedRouteId(route.id)}
-                                className={`rounded-xl p-3 border cursor-pointer transition-all duration-200 ${
-                                  isSelected
-                                    ? 'bg-slate-900/95 border-cyan-400/60 shadow-[0_0_24px_rgba(6,182,212,0.16)]'
-                                    : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
-                                }`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span
-                                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                                        style={{
-                                          backgroundColor: isSelected ? '#22d3ee' : route.altColor
-                                        }}
-                                      />
-                                      <span className="text-xs font-bold text-slate-100 truncate">
-                                        {route.name}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                                      <span
-                                        className={`px-1.5 py-0.5 rounded-md text-[9px] font-semibold border ${
-                                          route.isFastest
-                                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                                            : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/25'
-                                        }`}
-                                      >
-                                        {route.badge}
-                                      </span>
-                                      <span className="text-[9px] text-slate-400">
-                                        {fs.congestedSegmentCount} congested{' '}
-                                        {fs.congestedSegmentCount === 1 ? 'segment' : 'segments'}
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <div className="text-right shrink-0">
-                                    <div className="text-[9px] uppercase tracking-wider text-cyan-400">
-                                      Est. Journey
-                                    </div>
-                                    <div className="text-base font-extrabold text-white leading-tight">
-                                      {formatDuration(fs.predictedDurationMinutes)}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <p className="text-[10.5px] text-slate-400 mt-1.5 leading-snug">
-                                  {route.reason}
-                                </p>
-
-                                <div className="grid grid-cols-4 gap-1.5 mt-2 pt-2 border-t border-slate-800/80 text-[10.5px]">
-                                  <div>
-                                    <div className="text-[9px] text-slate-400">Distance</div>
-                                    <div className="font-semibold text-slate-200">
-                                      {route.distanceKm} km
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <div className="text-[9px] text-slate-400">Avg Speed</div>
-                                    <div className="font-semibold text-slate-200">
-                                      {fs.avgSpeedKmh} km/h
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <div className="text-[9px] text-slate-400">Baseline</div>
-                                    <div className="font-semibold text-slate-300">
-                                      {formatDuration(fs.baselineDurationMinutes)}
-                                    </div>
-                                  </div>
-                                  <div className="text-right">
-                                    <div className="text-[9px] text-slate-400">Congestion</div>
-                                    <div
-                                      className="font-bold leading-tight"
-                                      style={{ color: fs.severity.color }}
-                                    >
-                                      {fs.density}% {fs.severity.label}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {isSelected && fs.segments.length > 0 && (
-                                  <div
-                                    className="mt-2.5 pt-2 border-t border-slate-800/70"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <div className="flex h-1.5 w-full rounded-full overflow-hidden gap-0.5 mb-2">
-                                      {fs.segments.map((seg) => (
-                                        <div
-                                          key={seg.id}
-                                          style={{
-                                            flexGrow: Math.max(0.2, seg.distanceKm),
-                                            backgroundColor: seg.severity.color
-                                          }}
-                                          title={`${seg.name}: ${seg.density}% ${seg.severity.label}`}
-                                        />
-                                      ))}
-                                    </div>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => setSegmentsOpen((v) => !v)}
-                                      className="w-full flex items-center justify-between text-[10px] font-semibold text-slate-300 hover:text-cyan-300 transition-colors"
-                                    >
-                                      <span>Road Segments ({fs.segments.length}) · Details</span>
-                                      {segmentsOpen ? (
-                                        <ChevronUp className="w-3.5 h-3.5" />
-                                      ) : (
-                                        <ChevronDown className="w-3.5 h-3.5" />
-                                      )}
-                                    </button>
-
-                                    {segmentsOpen && (
-                                      <div className="mt-2 space-y-1 max-h-44 overflow-y-auto fs-dark-scroll pr-1">
-                                        {fs.segments.map((seg) => (
-                                          <div
-                                            key={seg.id}
-                                            onMouseEnter={() => setHoveredSegmentId(seg.id)}
-                                            onMouseLeave={() => setHoveredSegmentId(null)}
-                                            className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-[10.5px] transition-colors ${
-                                              hoveredSegmentId === seg.id
-                                                ? 'bg-cyan-500/15 border border-cyan-400/40'
-                                                : 'bg-slate-950/60 border border-transparent'
-                                            }`}
-                                          >
-                                            <div className="min-w-0">
-                                              <div className="text-slate-200 font-medium truncate">
-                                                {seg.name}
-                                              </div>
-                                              <div className="text-[9.5px] text-slate-500">
-                                                {seg.distanceKm} km
-                                              </div>
-                                            </div>
-                                            <span
-                                              className="font-bold shrink-0 text-[10px]"
-                                              style={{ color: seg.severity.color }}
-                                            >
-                                              {seg.density}% {seg.severity.label}
-                                            </span>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* EXPANDABLE DEPARTURE-TIME SCHEDULE */}
-                        <div className="rounded-xl bg-slate-900/55 border border-slate-800/75 p-3">
-                          <button
-                            type="button"
-                            onClick={() => setScheduleOpen((v) => !v)}
-                            className="w-full flex items-center justify-between text-[11px] font-semibold text-slate-200 hover:text-cyan-300 transition-colors"
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                              Departure-Time Schedule
-                            </span>
-                            {scheduleOpen ? (
-                              <ChevronUp className="w-3.5 h-3.5" />
-                            ) : (
-                              <ChevronDown className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-
-                          {scheduleOpen && (
-                            <div className="grid grid-cols-2 gap-1.5 mt-2.5">
-                              {departureSchedule.map((slot) => {
-                                const isActiveSlot =
-                                  Math.abs(selectedMinutes - slot.minutes) < 15;
-                                return (
-                                  <button
-                                    key={slot.hour}
-                                    type="button"
-                                    onClick={() => setSelectedMinutes(slot.minutes)}
-                                    className={`px-2.5 py-1.5 rounded-lg border text-left transition-colors ${
-                                      isActiveSlot
-                                        ? 'bg-cyan-500/20 border-cyan-400/50'
-                                        : 'bg-slate-950/65 border-slate-800/80 hover:border-slate-700'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between text-[10.5px]">
-                                      <span className="font-mono font-bold text-white">
-                                        {slot.timeLabel}
-                                      </span>
-                                      <span className="font-semibold text-cyan-300">
-                                        {formatDuration(slot.durationMinutes)}
-                                      </span>
-                                    </div>
-                                    <div
-                                      className="text-[9.5px] font-semibold mt-0.5"
-                                      style={{ color: slot.severity.color }}
-                                    >
-                                      {slot.density}% {slot.severity.label}
-                                    </div>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* PREDICTION TRANSPARENCY FOOTER */}
-                        <div className="rounded-xl bg-slate-950/55 border border-slate-800/70 px-3 py-2">
-                          <button
-                            type="button"
-                            onClick={() => setTransparencyOpen((v) => !v)}
-                            className="w-full flex items-center justify-between text-[10px] font-medium text-slate-400 hover:text-slate-200 transition-colors"
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <Info className="w-3 h-3 text-cyan-400" />
-                              Data Layers &amp; Prediction Transparency
-                            </span>
-                            {transparencyOpen ? (
-                              <ChevronUp className="w-3 h-3" />
-                            ) : (
-                              <ChevronDown className="w-3 h-3" />
-                            )}
-                          </button>
-                          {transparencyOpen && (
-                            <p className="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
-                              Road geometry and baseline travel durations come directly from{' '}
-                              <strong className="text-slate-200">OSRM</strong> over OpenStreetMap
-                              streets. Congestion percentages, segment severity, and departure-time
-                              forecasts are computed independently by{' '}
-                              <strong className="text-cyan-300">
-                                FlowSense Recorded Data models
-                              </strong>
-                              .
-                            </p>
-                          )}
-                        </div>
-                      </>
-                    )}
+                  <div className="flex-1 overflow-y-auto fs-overlay-scroll p-3.5">
+                    {routePanelBody}
                   </div>
                 </div>
               ) : (
@@ -3826,243 +4567,22 @@ function FlowSenseApp() {
               )}
             </div>
 
-            {/* SECONDARY-PRIORITY BOTTOM DOCK & COLLAPSIBLE 24H GRAPH DRAWER */}
-            <div className="absolute bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-30 flex flex-col items-center w-auto sm:w-[760px] max-w-[calc(100vw-24px)] pointer-events-none">
+            {/* DESKTOP BOTTOM DOCK & COLLAPSIBLE 24H GRAPH DRAWER */}
+            <div className="hidden lg:flex absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex-col items-center w-[760px] max-w-[calc(100vw-24px)] pointer-events-none">
               {graphDrawerOpen && (
                 <div
                   className="pointer-events-auto w-full mb-2 rounded-2xl border border-slate-700/90 shadow-[0_24px_60px_rgba(0,0,0,0.9)] p-4 fs-pop-in"
                   style={{ backgroundColor: '#081020' }}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-xs font-bold text-white">
-                          24-Hour Congestion Forecast (00:00 – 23:59)
-                        </h3>
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                          {selectedRouteEnriched
-                            ? `${originPlace?.name} → ${destinationPlace?.name}`
-                            : 'Hyderabad City Avg'}
-                        </span>
-                      </div>
-                      <p className="text-[10.5px] text-slate-400 mt-0.5">
-                        Click any hour on the graph to select that exact time and inspect routes.
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <div className="flex items-center p-0.5 rounded-lg bg-slate-950/85 border border-slate-800 mr-1">
-                        {[
-                          { id: 'weekday', label: 'Weekday' },
-                          { id: 'weekend', label: 'Weekend' }
-                        ].map((d) => (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() => {
-                              setDayType(d.id);
-                              setMapGraphBubble(null);
-                            }}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors ${
-                              dayType === d.id
-                                ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
-                                : 'text-slate-400 hover:text-slate-100 border border-transparent'
-                            }`}
-                          >
-                            {d.label}
-                          </button>
-                        ))}
-                      </div>
-                      {QUICK_JUMP_TIMES.map((qt) => (
-                        <button
-                          key={qt.label}
-                          type="button"
-                          onClick={() => {
-                            setSelectedMinutes(qt.minutes);
-                            setMapGraphBubble(null);
-                          }}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold border transition-colors ${
-                            Math.abs(selectedMinutes - qt.minutes) < 15
-                              ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/45'
-                              : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white'
-                          }`}
-                        >
-                          {qt.label}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGraphDrawerOpen(false);
-                          setMapGraphBubble(null);
-                        }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    ref={mapChartBoxRef}
-                    onClick={handleMapBoxFallbackClick}
-                    className="relative h-48 w-full cursor-pointer"
-                  >
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart
-                        data={route24hData}
-                        onMouseMove={handleMapChartMouseMove}
-                        onClick={handleMapChartClick}
-                        margin={{ top: 10, right: 12, left: -24, bottom: 0 }}
-                      >
-                        <defs>
-                          <linearGradient id="map24hStrokeGrad" x1="0" y1="0" x2="0" y2="1">
-                            {mapStrokeStops.map((st, idx) => (
-                              <stop key={idx} offset={st.offset} stopColor={st.color} />
-                            ))}
-                          </linearGradient>
-                          <linearGradient id="map24hFillGrad" x1="0" y1="0" x2="0" y2="1">
-                            {mapFillStops.map((st, idx) => (
-                              <stop
-                                key={idx}
-                                offset={st.offset}
-                                stopColor={st.color}
-                                stopOpacity={st.opacity}
-                              />
-                            ))}
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                        <XAxis
-                          dataKey="time"
-                          stroke="#64748b"
-                          tick={{ fill: '#94a3b8', fontSize: 10 }}
-                          interval={2}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          domain={[0, 100]}
-                          stroke="#64748b"
-                          tick={{ fill: '#94a3b8', fontSize: 10 }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          content={mapGraphBubble ? () => null : <Map24hTooltip />}
-                          wrapperStyle={{ zIndex: 25, pointerEvents: 'none' }}
-                        />
-                        <ReferenceLine
-                          x={selectedHourTick}
-                          stroke="#22d3ee"
-                          strokeDasharray="3 3"
-                          strokeWidth={2}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="density"
-                          stroke="url(#map24hStrokeGrad)"
-                          strokeWidth={3}
-                          fill="url(#map24hFillGrad)"
-                          activeDot={{
-                            r: 7,
-                            fill: '#22d3ee',
-                            stroke: '#060c18',
-                            strokeWidth: 2,
-                            cursor: 'pointer',
-                            onClick: (_, payload) => {
-                              if (payload?.payload) {
-                                selectMapGraphPoint(payload.payload, payload.cx, payload.cy);
-                              }
-                            }
-                          }}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-
-                    {mapGraphBubble && (
-                      <div
-                        data-graph-bubble="true"
-                        onClick={(e) => e.stopPropagation()}
-                        className="absolute w-60 rounded-xl p-3"
-                        style={{
-                          left: mapGraphBubble.x,
-                          top: mapGraphBubble.placeBelow
-                            ? mapGraphBubble.y + 14
-                            : mapGraphBubble.y - 14,
-                          transform: mapGraphBubble.placeBelow
-                            ? 'translate(-50%, 0)'
-                            : 'translate(-50%, -100%)',
-                          backgroundColor: '#0a162d',
-                          border: '1.5px solid #22d3ee',
-                          boxShadow:
-                            '0 18px 45px rgba(0, 0, 0, 0.96), 0 0 22px rgba(34, 211, 238, 0.28)',
-                          opacity: 1,
-                          zIndex: 70
-                        }}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-mono text-xs font-extrabold text-white flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                            {mapGraphBubble.time} Selected
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setMapGraphBubble(null)}
-                            className="p-0.5 rounded text-slate-400 hover:text-white hover:bg-slate-800"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                        <div
-                          className="text-xs font-bold"
-                          style={{ color: getSeverityInfo(mapGraphBubble.density).color }}
-                        >
-                          {mapGraphBubble.density}% {getSeverityInfo(mapGraphBubble.density).label}
-                        </div>
-                        <div className="text-[11px] text-slate-200 mt-0.5">
-                          Est. Journey:{' '}
-                          <strong className="text-cyan-300">
-                            {formatDuration(mapGraphBubble.durationMinutes)}
-                          </strong>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleShowTimeOnMap(mapGraphBubble.minutes)}
-                          className="mt-2.5 w-full py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-[0_0_14px_rgba(6,182,212,0.45)] transition-all"
-                        >
-                          <MapPin className="w-3.5 h-3.5" />
-                          Show on Map
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-                      Time Scrubber
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1425}
-                      step={15}
-                      value={Math.floor(selectedMinutes / 15) * 15}
-                      onChange={(e) => {
-                        setSelectedMinutes(Number(e.target.value));
-                        setMapGraphBubble(null);
-                      }}
-                      className="fs-range flex-1"
-                    />
-                    <span className="font-mono text-xs font-bold text-cyan-300 w-12 text-right">
-                      {selectedTimeLabel}
-                    </span>
-                  </div>
+                  {map24hGraphBody(() => {
+                    setGraphDrawerOpen(false);
+                    setMapGraphBubble(null);
+                  })}
                 </div>
               )}
 
               <div className="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-full bg-[#091224]/95 backdrop-blur-2xl border border-slate-700/80 shadow-[0_12px_35px_rgba(0,0,0,0.7)]">
-                <div className="hidden sm:flex items-center gap-2 text-xs text-slate-300">
+                <div className="flex items-center gap-2 text-xs text-slate-300">
                   <Clock className="w-3.5 h-3.5 text-cyan-400" />
                   <span className="font-mono font-bold text-white">{selectedTimeLabel}</span>
                   {selectedRouteEnriched && (
@@ -4108,28 +4628,28 @@ function FlowSenseApp() {
               PAGE 2: TRAFFIC ANALYTICS (WEEKDAY/WEEKEND + ALL HYDERABAD AREAS)
           ================================================================= */}
           <section className="w-full h-full overflow-y-auto fs-dark-scroll bg-[#060c18]">
-            <header className="sticky top-0 z-20 h-16 bg-[#0b1220]/85 backdrop-blur-2xl border-b border-slate-800/75 px-4 sm:px-6 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <header className="sticky top-0 z-20 min-h-[60px] py-2.5 bg-[#0b1220]/95 backdrop-blur-2xl border-b border-slate-800/75 px-3.5 sm:px-6 flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800"
+                  className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800 active:scale-95 shrink-0"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
-                <div>
-                  <h1 className="text-base font-bold text-white leading-tight">
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-sm sm:text-base font-bold text-white leading-tight truncate">
                     Traffic Analytics
                   </h1>
-                  <p className="text-[11px] text-slate-400">
-                    {analyticsData.areaMeta.title} ·{' '}
-                    {dayType === 'weekend' ? 'Weekend Pattern' : 'Weekday Pattern'} · Recorded Data
+                  <p className="text-[10.5px] sm:text-[11px] text-slate-400 truncate mt-0.5">
+                    {analyticsData.areaMeta.shortName} ·{' '}
+                    {dayType === 'weekend' ? 'Weekend' : 'Weekday'} · Recorded Data
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+                <div className="flex items-center p-0.5 sm:p-1 rounded-xl bg-slate-950/90 border border-slate-800">
                   {[
                     { id: 'weekday', label: 'Weekday' },
                     { id: 'weekend', label: 'Weekend' }
@@ -4141,7 +4661,7 @@ function FlowSenseApp() {
                         setDayType(d.id);
                         setAnalyticsBubble(null);
                       }}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                      className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all active:scale-95 ${
                         dayType === d.id
                           ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-[0_0_12px_rgba(6,182,212,0.18)]'
                           : 'text-slate-400 hover:text-slate-100 border border-transparent'
@@ -4154,12 +4674,12 @@ function FlowSenseApp() {
               </div>
             </header>
 
-            <div className="p-4 sm:p-6 max-w-[1440px] mx-auto space-y-5">
-              {/* AREA & CORRIDOR SELECTOR BAR */}
-              <div className="rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-3.5 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+            <div className="p-3.5 sm:p-6 pb-10 max-w-[1440px] mx-auto space-y-4 sm:space-y-5">
+              {/* AREA & CORRIDOR SELECTOR BAR (SWIPEABLE CHIPS ON MOBILE) */}
+              <div className="rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-3 sm:p-3.5 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap fs-overlay-scroll pb-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
                       Corridors:
                     </span>
                     {[
@@ -4176,7 +4696,7 @@ function FlowSenseApp() {
                           setAnalyticsZone(z.id);
                           setAnalyticsBubble(null);
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors active:scale-95 ${
                           analyticsZone === z.id
                             ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/45'
                             : 'bg-slate-900/75 text-slate-400 hover:text-slate-100 border border-slate-800/80'
@@ -4190,7 +4710,7 @@ function FlowSenseApp() {
                     <button
                       type="button"
                       onClick={() => handleFocusNodeOnMap(analyticsData.areaMeta.hub)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-semibold text-cyan-200 transition-colors"
+                      className="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[11px] font-semibold text-cyan-200 transition-colors shrink-0 active:scale-95"
                     >
                       <Crosshair className="w-3.5 h-3.5" />
                       View {analyticsData.areaMeta.hub.name} on Map
@@ -4198,8 +4718,8 @@ function FlowSenseApp() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-800/70">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap fs-overlay-scroll pt-2 border-t border-slate-800/70 pb-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
                     Areas:
                   </span>
                   {HYDERABAD_HUBS.map((hub) => {
@@ -4221,7 +4741,7 @@ function FlowSenseApp() {
                           setAnalyticsZone(hub.id);
                           setAnalyticsBubble(null);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition-all active:scale-95 ${
                           isActiveArea
                             ? 'bg-blue-500/20 text-cyan-100 border border-cyan-400/50 shadow-[0_0_12px_rgba(6,182,212,0.16)]'
                             : 'bg-slate-950/65 text-slate-300 hover:text-white border border-slate-800/75 hover:border-slate-700'
@@ -4238,14 +4758,14 @@ function FlowSenseApp() {
                 </div>
               </div>
 
-              {/* 1. TOP STRIP: RUSH HOURS / PEAK PERIODS */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {/* 1. TOP STRIP: RUSH HOURS (HORIZONTAL SNAP CAROUSEL ON MOBILE, 4-COL GRID ON PC) */}
+              <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory fs-overlay-scroll pb-1 sm:pb-0">
                 {analyticsData.peakCards.map((p) => {
                   const sev = getSeverityInfo(p.peakDensity);
                   return (
                     <div
                       key={p.title}
-                      className="rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-4 flex flex-col justify-between"
+                      className="min-w-[260px] sm:min-w-0 snap-start rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-3.5 sm:p-4 flex flex-col justify-between"
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div>
@@ -4255,7 +4775,7 @@ function FlowSenseApp() {
                           </div>
                         </div>
                         <span
-                          className="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-slate-950/80 border border-slate-800"
+                          className="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-slate-950/80 border border-slate-800 shrink-0"
                           style={{ color: sev.color }}
                         >
                           {p.peakDensity}%
@@ -4271,31 +4791,30 @@ function FlowSenseApp() {
               </div>
 
               {/* 2. HISTORICAL VS PREDICTED CONGESTION */}
-              <div className="rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div className="rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-sm font-bold text-white">
-                        Historical vs. Predicted Congestion (00:00 – 23:59) ·{' '}
+                        Historical vs. Predicted ·{' '}
                         <span className="text-cyan-300">{analyticsData.areaMeta.shortName}</span>
                       </h2>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                        {dayType === 'weekend' ? 'Weekend' : 'Weekday'} · Recorded Data
+                        {dayType === 'weekend' ? 'Weekend' : 'Weekday'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Click any hour along the curve to pin that time on the graph and jump
-                      directly to the map forecast.
+                    <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      Tap any hour along the curve to pin that time and jump to the map forecast.
                     </p>
                   </div>
-                  <div className="flex items-center gap-4 text-[11px] text-slate-300">
+                  <div className="flex items-center gap-3 sm:gap-4 text-[10.5px] sm:text-[11px] text-slate-300">
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-1 rounded-full bg-gradient-to-r from-[#22c55e] via-[#facc15] to-[#ef4444]" />
-                      Predicted Density
+                      Predicted
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400" />
-                      Historical Baseline
+                      Historical
                     </span>
                   </div>
                 </div>
@@ -4364,14 +4883,14 @@ function FlowSenseApp() {
                 <div
                   ref={analyticsChartBoxRef}
                   onClick={handleAnalyticsBoxFallbackClick}
-                  className="relative h-72 w-full cursor-pointer"
+                  className="relative h-64 sm:h-72 w-full cursor-pointer"
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart
                       data={analyticsData.hourlyComparison}
                       onMouseMove={handleAnalyticsChartMouseMove}
                       onClick={handleAnalyticsChartClick}
-                      margin={{ top: 12, right: 12, left: -18, bottom: 0 }}
+                      margin={{ top: 12, right: 12, left: -22, bottom: 0 }}
                     >
                       <defs>
                         <linearGradient id="analyticsStrokeGrad" x1="0" y1="0" x2="0" y2="1">
@@ -4394,15 +4913,15 @@ function FlowSenseApp() {
                       <XAxis
                         dataKey="time"
                         stroke="#64748b"
-                        tick={{ fill: '#94a3b8', fontSize: 11 }}
-                        interval={1}
+                        tick={{ fill: '#94a3b8', fontSize: 10 }}
+                        interval={isMobile ? 5 : 1}
                         axisLine={false}
                         tickLine={false}
                       />
                       <YAxis
                         domain={[0, 100]}
                         stroke="#64748b"
-                        tick={{ fill: '#94a3b8', fontSize: 11 }}
+                        tick={{ fill: '#94a3b8', fontSize: 10 }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -4514,32 +5033,32 @@ function FlowSenseApp() {
               </div>
 
               {/* 3. HOURLY TRAFFIC VOLUME & VEHICLE CATEGORY DISTRIBUTION */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div className="lg:col-span-2 rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-5">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div className="lg:col-span-2 rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <div>
                       <h2 className="text-sm font-bold text-white">
                         Hourly Traffic Volume · {analyticsData.areaMeta.shortName}
                       </h2>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-[11px] sm:text-xs text-slate-400">
                         Vehicles per hour across{' '}
                         {dayType === 'weekend' ? 'weekend' : 'weekday'} traffic windows (Recorded
                         Data)
                       </p>
                     </div>
                   </div>
-                  <div className="h-64 w-full">
+                  <div className="h-56 sm:h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={analyticsData.hourlyVolume}
-                        margin={{ top: 6, right: 8, left: -12, bottom: 0 }}
+                        margin={{ top: 6, right: 8, left: -16, bottom: 0 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
                         <XAxis
                           dataKey="time"
                           stroke="#64748b"
                           tick={{ fill: '#94a3b8', fontSize: 10 }}
-                          interval={2}
+                          interval={isMobile ? 5 : 2}
                           axisLine={false}
                           tickLine={false}
                         />
@@ -4627,34 +5146,34 @@ function FlowSenseApp() {
               PAGE 3: CAMERA FEEDS (BUILT-IN PANJAGUTTA DUAL-MP4 + YOLOv8)
           ================================================================= */}
           <section className="w-full h-full overflow-y-auto fs-dark-scroll bg-[#060c18]">
-            <header className="sticky top-0 z-20 h-16 bg-[#0b1220]/85 backdrop-blur-2xl border-b border-slate-800/75 px-4 sm:px-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <header className="sticky top-0 z-20 min-h-[60px] py-2.5 bg-[#0b1220]/95 backdrop-blur-2xl border-b border-slate-800/75 px-3.5 sm:px-6 flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800"
+                  className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800 active:scale-95 shrink-0"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
-                <div>
-                  <h1 className="text-base font-bold text-white leading-tight">
-                    YOLOv8 + ByteTrack Camera Feeds
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-sm sm:text-base font-bold text-white leading-tight truncate">
+                    YOLOv8 + ByteTrack Cameras
                   </h1>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[10.5px] sm:text-[11px] text-slate-400 truncate mt-0.5">
                     {activeCamera.hasDualVideo
-                      ? 'Panjagutta Live Feed · Synchronized Raw & YOLOv8 + ByteTrack'
-                      : `Recorded Data Telemetry · ${
+                      ? 'Panjagutta Live · Raw & YOLOv8 Sync'
+                      : `Recorded Data · ${
                           dayType === 'weekend' ? 'Weekend' : 'Weekday'
                         } · ${selectedTimeLabel}`}
                   </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-xs font-semibold text-cyan-300">
+              <span className="px-2.5 sm:px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-[10.5px] sm:text-xs font-semibold text-cyan-300 whitespace-nowrap shrink-0">
                 {activeCamera.hasDualVideo ? 'Live Dual MP4' : 'Recorded Data'}
               </span>
             </header>
 
-            <div className="p-4 sm:p-6 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="p-3.5 sm:p-6 pb-10 max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
               {/* Primary Camera Viewport */}
               <div className="lg:col-span-2 rounded-2xl bg-[#0b1220]/90 border border-slate-800/80 overflow-hidden">
                 {activeCamera.hasDualVideo ? (
